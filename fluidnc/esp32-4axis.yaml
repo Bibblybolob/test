@@ -1,0 +1,81 @@
+board: "ESP32 4-axis"
+name: "ESP32 FluidNC 4-Axis Deploy"
+
+# Motor current note for 2.4A steppers:
+# ESP32 pins only provide STEP/DIR control signals, not motor power.
+# With generic STEP/DIR drivers, phase current is set on the driver hardware
+# (potentiometer/dip switches), not in this YAML.
+# Start around 80-90% of motor rated current and tune with temperature checks.
+
+stepping:
+  engine: RMT
+  idle_ms: 255
+  pulse_us: 4
+  dir_delay_us: 0
+  disable_delay_us: 0
+
+kinematics:
+  Cartesian:
+
+axes:
+  x:
+    steps_per_mm: 80.000
+    max_rate_mm_per_min: 4000.000
+    acceleration_mm_per_sec2: 150.000
+    max_travel_mm: 300.000
+    motor0:
+      stepstick:
+        step_pin: gpio.26
+        direction_pin: gpio.27
+        disable_pin: gpio.25
+
+  y:
+    steps_per_mm: 80.000
+    max_rate_mm_per_min: 4000.000
+    acceleration_mm_per_sec2: 150.000
+    max_travel_mm: 300.000
+    motor0:
+      stepstick:
+        step_pin: gpio.14
+        direction_pin: gpio.12
+        disable_pin: gpio.13
+
+  z:
+    steps_per_mm: 400.000
+    max_rate_mm_per_min: 1200.000
+    acceleration_mm_per_sec2: 60.000
+    max_travel_mm: 120.000
+    motor0:
+      stepstick:
+        step_pin: gpio.33
+        direction_pin: gpio.15
+        disable_pin: gpio.32
+
+  a:
+    # Rotary axis values are often tuned in degrees-per-step equivalent.
+    # Keep the same key names used by FluidNC axis configs.
+    steps_per_mm: 17.777
+    max_rate_mm_per_min: 3600.000
+    acceleration_mm_per_sec2: 120.000
+    max_travel_mm: 360.000
+    motor0:
+      stepstick:
+        step_pin: gpio.4
+        direction_pin: gpio.16
+        disable_pin: gpio.17
+
+# User input mapping:
+# Pressing this button (wired to GND, with pull-up) starts the loaded job.
+# Use it to trigger the deploy program in deploy.nc.
+control:
+  cycle_start_pin: gpio.36:low:pu
+  feed_hold_pin: gpio.39:low:pu
+  reset_pin: gpio.34:low:pu
+
+uart0:
+  txd_pin: gpio.1
+  rxd_pin: gpio.3
+  baud: 115200
+
+start:
+  must_home: false
